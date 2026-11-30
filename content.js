@@ -7,8 +7,7 @@ window.CONTENT = {
   /* 💌  YOUR LETTER. Replace the line below with your own words.
      Write between the two ` (backtick) characters. Line breaks and empty
      lines appear exactly as you type them. Avoid typing a ` or ${ inside. */
-  letter: `[MARK — WRITE YOUR PERSONAL LETTER HERE]`,
-
+  letter: `Ծնունդդ շնորհավոոոոր 🥳🎉։ Անկեղծ ասած՝ չեմ ուզում քեզ ուղղակի սովորական «ծնունդդ շնորհավոր, լավ տարի եմ մաղթում» գրել, որովհետև դու ինձ համար դրանից ավելին ես նշանակում։ Ես իսկակնից շատ ուրախ եմ, որ քեզ ճանաչում եմ, ու հույս ունեմ, որ քո կյանքի այս նոր տարին քեզ կբերի այն ամենը, ինչի մասին երազում ես, ու նույնիսկ դրանից ավելին։ Դու ամենալավին ես արժանի։ Ամենալավ ու ամենաերջանիկ ծնունդն եմ մաղթում քեզ !!!`,
   greeting:       'Happy Birthday, Karina',
   nickname:       'Madam',                       // written on the envelope
   signature:      'Made by Mark, just for you',
