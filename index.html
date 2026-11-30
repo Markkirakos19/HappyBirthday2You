@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#12050A">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Happy Birthday, Karina</title>
+  <link rel="icon" href="assets/petal-a.webp" type="image/webp">
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="loading">
+  <noscript><p class="noscript">Please enable JavaScript to open this birthday gift.</p></noscript>
+
+  <div class="backdrop" aria-hidden="true">
+    <i class="light light-a"></i><i class="light light-b"></i><i class="light light-c"></i>
+  </div>
+  <canvas id="fx-back" aria-hidden="true"></canvas>
+
+  <main id="app">
+    <div class="scene" role="img" aria-label="A large burgundy rose with morning dew, blooming on its stem">
+      <div class="halo"></div>
+      <div class="plant">
+        <div class="stem"><img src="assets/stem.webp" alt="" width="220" height="1100"></div>
+        <div id="leaves"></div>
+        <div class="head" id="head">
+          <div class="head-sway">
+            <canvas id="rose"></canvas>
+            <div id="petal-dew"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h1 class="greeting" id="greeting"></h1>
+
+    <footer class="footer">
+      <button type="button" class="pill reveal" id="surprise"></button>
+      <p class="signature reveal"><span class="spark" aria-hidden="true">✦</span> <span id="signature"></span></p>
+    </footer>
+  </main>
+
+  <div class="shade" aria-hidden="true"></div>
+  <canvas id="fx-front" aria-hidden="true"></canvas>
+
+  <button type="button" class="music" id="music" aria-pressed="false" aria-label="Play music">
+    <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <svg class="note" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5a3 3 0 1 1-2-2.83V5.2L19 3v12.5a3 3 0 1 1-2-2.83V7.4L9 8.9z"/></svg>
+  </button>
+  <p class="toast" id="toast" role="status"></p>
+  <div class="loader" aria-hidden="true">✦</div>
+
+  <div class="mail reveal" id="mail">
+    <p class="hint" id="hint" aria-hidden="true"></p>
+    <button type="button" class="envelope-btn" id="envelope" aria-haspopup="dialog" aria-controls="letter">
+      <span class="float" id="float" aria-hidden="true">
+        <span class="env">
+          <span class="env-back"></span><span class="env-front"></span><span class="env-flap"></span>
+          <span class="env-to"></span><span class="env-seal">♥</span>
+        </span>
+        <i class="twinkle t1">✦</i><i class="twinkle t2">✦</i>
+      </span>
+    </button>
+  </div>
+
+  <!-- the travelling envelope used while the letter opens and closes -->
+  <div class="flyer" id="flyer" aria-hidden="true" hidden>
+    <span class="env">
+      <span class="env-back"></span><span class="env-paper" id="env-paper"></span><span class="env-front"></span>
+      <span class="env-flap" id="env-flap"></span><span class="env-to" id="env-to"></span><span class="env-seal" id="env-seal">♥</span>
+    </span>
+    <i class="burst"></i><i class="burst"></i><i class="burst"></i><i class="burst"></i><i class="burst"></i><i class="burst"></i>
+  </div>
+
+  <div class="veil" id="veil" hidden></div>
+  <div class="letter-slot" id="slot" aria-hidden="true"></div>
+  <section class="letter" id="letter" role="dialog" aria-modal="true" aria-label="Your personal letter" tabindex="-1" hidden>
+    <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+    <button type="button" class="close" id="close" aria-label="Close the letter">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="letter-body" id="letter-body" tabindex="0"><p id="letter-text" dir="auto"></p></div>
+    <div class="letter-seal" aria-hidden="true"><img src="assets/rose.webp" alt=""></div>
+  </section>
+
+  <button type="button" class="pill restart" id="restart" hidden></button>
+
+  <script src="content.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
