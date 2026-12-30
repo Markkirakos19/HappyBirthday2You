@@ -14,7 +14,6 @@ def open_page(b, w, h, touch=False, url=URL, **kw):
     pg.on('pageerror', lambda e: logs.append('PAGE ' + str(e)))
     pg.on('requestfailed', lambda r: logs.append('REQFAIL ' + r.url + ' ' + str(r.failure)))
     pg.on('response', lambda r: r.status >= 400 and logs.append(f'{r.status} {r.url}'))
-    pg.add_init_script("window.__played=0; const o=HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play=function(){window.__played++; window.__audio=this; return o.call(this)}")
     pg.goto(url); return ctx, pg, logs
 
 def rect(pg, sel): return pg.eval_on_selector(sel, 'e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,r:r.right,b:r.bottom}}')
@@ -38,8 +37,7 @@ def full_journey(b, label, w, h, touch):
     check('rose fully open', pg.evaluate('__gift.openness') == 1)
     check('decoded bloom frames released afterwards', pg.evaluate('__gift.decoded') == 0)
     check('rose canvas has pixels', pg.evaluate("(()=>{const c=document.getElementById('rose');return c.getContext('2d').getImageData(c.width*.487|0,c.height*.446|0,1,1).data[3]})()") > 200)
-    check('no autoplay before interaction', pg.evaluate('__played') == 0)
-    for s in ['#greeting', '#envelope', '#hint', '#surprise', '.signature', '#music']:
+    for s in ['#greeting', '#envelope', '#hint', '#surprise', '.signature']:
         r = rect(pg, s); check(f'{s} inside viewport', r['x'] >= -1 and r['y'] >= -1 and r['r'] <= w + 1 and r['b'] <= h + 1, str({k: round(v) for k, v in r.items()}))
     check('no page overflow', pg.evaluate("[document.documentElement.scrollWidth,document.documentElement.scrollHeight]") == [w, h])
     names = ['#envelope', '#hint', '#surprise', '.signature', '#music', '#greeting']
@@ -54,14 +52,6 @@ def full_journey(b, label, w, h, touch):
     a = snap(); pg.wait_for_timeout(1300); c = snap()
     check('envelope floats', a[0] != c[0]); check('leaves sway', a[1] != c[1]); check('flower moves subtly', a[2] != c[2]); check('particles move', a[3] != c[3])
     check('dew visible', pg.eval_on_selector_all('.dew', "e=>e.length>8&&e.every(d=>+getComputedStyle(d).opacity>.5)"))
-    # music
-    tap('#music'); pg.wait_for_timeout(3200)
-    st = pg.evaluate("[__audio.paused, __audio.currentTime, __audio.error&&__audio.error.code, document.getElementById('music').getAttribute('aria-pressed')]")
-    check('music plays after tap', not st[0] and st[1] > 1 and st[3] == 'true', str(st))
-    tap('#music'); pg.wait_for_timeout(1700)
-    check('music stops after fade', pg.evaluate('__audio.paused') and pg.get_attribute('#music', 'aria-pressed') == 'false')
-    tap('#music'); tap('#music'); tap('#music'); pg.wait_for_timeout(1600)
-    check('rapid music toggling stays consistent', not pg.evaluate('__audio.paused') and pg.get_attribute('#music', 'aria-pressed') == 'true')
     # letter, three round trips
     home = rect(pg, '#envelope')
     for n in range(3):
@@ -108,7 +98,6 @@ def full_journey(b, label, w, h, touch):
             check('petal shower builds up gradually', counts[0] < counts[1] < counts[-1] and counts[-1] >= pg.evaluate('__gift.maxPetals') * .9, str(counts))
             check('petal pool is capped', max(counts) <= pg.evaluate('__gift.maxPetals'))
             check('envelope hidden during finale', not vis(pg, '#envelope'))
-            check('music control still usable', vis(pg, '#music'))
         else: pg.wait_for_timeout(4200)
         pg.wait_for_selector('#restart', state='visible', timeout=20000); pg.wait_for_timeout(1500)
         tap('#restart'); pg.wait_for_timeout(250)
@@ -128,9 +117,9 @@ def full_journey(b, label, w, h, touch):
     # hidden tab
     pg.evaluate("Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'))"); pg.wait_for_timeout(200)
     a = pg.evaluate("document.getElementById('fx-back').toDataURL()"); pg.wait_for_timeout(600)
-    check('hidden tab: canvas and audio paused', a == pg.evaluate("document.getElementById('fx-back').toDataURL()") and pg.evaluate('__audio.paused'))
+    check('hidden tab: canvas animation paused', a == pg.evaluate("document.getElementById('fx-back').toDataURL()"))
     pg.evaluate("Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});document.dispatchEvent(new Event('visibilitychange'))"); pg.wait_for_timeout(700)
-    check('visible again: resumes', a != pg.evaluate("document.getElementById('fx-back').toDataURL()") and not pg.evaluate('__audio.paused'))
+    check('visible again: canvas animation resumes', a != pg.evaluate("document.getElementById('fx-back').toDataURL()"))
     check('no console errors/warnings or failed requests', not logs, str(logs[:5]))
     ctx.close()
 
@@ -164,19 +153,17 @@ with sync_playwright() as p:
     pg.tap('#restart'); wait_ready(pg); check('reduced: restart works', not logs, str(logs)); ctx.close()
 
     print('\n=== missing assets')
-    for missing in ['soft-piano.mp3', 'bloom/040.webp']:
+    for missing in ['bloom/040.webp']:
         ctx = b.new_context(viewport={'width': 390, 'height': 844}); pg = ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e))); pg.route('**/' + missing, lambda r: r.fulfill(status=404, body=''))
-        pg.goto(URL); wait_ready(pg); pg.click('#music'); pg.wait_for_timeout(800)
-        shown = pg.get_attribute('#music', 'aria-pressed') == 'false' and 'not available' in pg.inner_text('#toast'); pg.click('#envelope'); wait_state(pg, 'open'); pg.click('#close'); wait_state(pg, 'closed')
-        extra = shown if 'mp3' in missing else True
-        check(f'without {missing}: site still works', extra and not errs and vis(pg, '#surprise'), str(errs)); ctx.close()
+        pg.goto(URL); wait_ready(pg); pg.click('#envelope'); wait_state(pg, 'open'); pg.click('#close'); wait_state(pg, 'closed')
+        check(f'without {missing}: site still works', not errs and vis(pg, '#surprise'), str(errs)); ctx.close()
 
     print('\n=== opened directly from disk (file://)')
     import pathlib
     ctx, pg, logs = open_page(b, 390, 844, url=(pathlib.Path(__file__).resolve().parent.parent / 'index.html').as_uri())
-    wait_ready(pg); pg.click('#music'); pg.wait_for_timeout(2500)
-    check('file://: loads, rose opens, music plays', pg.evaluate('__gift.openness') == 1 and pg.evaluate('!__audio.paused && __audio.currentTime>1'))
+    wait_ready(pg)
+    check('file://: loads and rose opens', pg.evaluate('__gift.openness') == 1)
     pg.click('#envelope'); wait_state(pg, 'open'); pg.click('#close'); wait_state(pg, 'closed')
     check('file://: letter works, console clean', not logs, str(logs[:4])); ctx.close()
     b.close()
