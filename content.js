@@ -15,8 +15,4 @@ window.CONTENT = {
   surpriseButton: 'A final little surprise ✨',
   restartButton:  'Begin again',
 
-  /* 🎵  Music file. Replace assets/soft-piano.mp3 with your own recording
-     (same name), or point this at another file. */
-  music: 'assets/soft-piano.mp3',
-  musicVolume: 0.55                              // 0 to 1
 };
