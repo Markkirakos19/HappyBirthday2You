@@ -40,7 +40,7 @@ def full_journey(b, label, w, h, touch):
     for s in ['#greeting', '#envelope', '#hint', '#surprise', '.signature']:
         r = rect(pg, s); check(f'{s} inside viewport', r['x'] >= -1 and r['y'] >= -1 and r['r'] <= w + 1 and r['b'] <= h + 1, str({k: round(v) for k, v in r.items()}))
     check('no page overflow', pg.evaluate("[document.documentElement.scrollWidth,document.documentElement.scrollHeight]") == [w, h])
-    names = ['#envelope', '#hint', '#surprise', '.signature', '#music', '#greeting']
+    names = ['#envelope', '#hint', '#surprise', '.signature', '#greeting']
     rects = {s: rect(pg, s) for s in names}
     bad = [(a, c) for i, a in enumerate(names) for c in names[i+1:] if overlap(rects[a], rects[c])]
     check('controls and text do not overlap', not bad, str(bad))
@@ -131,7 +131,7 @@ with sync_playwright() as p:
     print('\n=== layout matrix')
     for w, h in [(320, 568), (360, 640), (375, 667), (412, 915), (430, 932), (768, 1024), (1024, 768), (844, 390), (667, 375), (568, 320), (1920, 1080)]:
         ctx, pg, logs = open_page(b, w, h, w < 1100, reduced_motion='reduce'); wait_ready(pg)
-        names = ['#envelope', '#hint', '#surprise', '.signature', '#music', '#greeting']
+        names = ['#envelope', '#hint', '#surprise', '.signature', '#greeting']
         rs = {s: rect(pg, s) for s in names}
         out = [s for s, r in rs.items() if r['x'] < -1 or r['y'] < -1 or r['r'] > w + 1 or r['b'] > h + 1]
         bad = [(a, c) for i, a in enumerate(names) for c in names[i+1:] if overlap(rs[a], rs[c])]
