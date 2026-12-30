@@ -388,8 +388,8 @@
 
   document.addEventListener('visibilitychange', () => {
     body.classList.toggle('paused', document.hidden);
-    if (document.hidden) { cancelAnimationFrame(raf); raf = 0; music.suspend(); }
-    else if (!raf) { last = 0; raf = requestAnimationFrame(frame); music.resume(); }
+    if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
+    else if (!raf) { last = 0; raf = requestAnimationFrame(frame); }
   });
 
   /* ---------------------------------------------------------------- the story: arrival → bloom → greeting → discovery */
@@ -433,92 +433,12 @@
     });
   }
 
-  /* ---------------------------------------------------------------- music */
-  const music = (() => {
-    const button = $('music'), toast = $('toast');
-    const volume = clamp(Number(C.musicVolume ?? 0.55), 0, 1);
-    let audio = null, ctx = null, gain = null, wanted = false, fadeTimer = 0, pauseTimer = 0;
-
-    function setup() {
-      audio = new Audio();
-      audio.loop = true;
-      audio.preload = 'auto';
-      audio.addEventListener('error', unavailable);
-      audio.src = C.music;
-      // Web Audio fades work on iPhone (which ignores audio.volume); not usable from file://
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC && location.protocol.startsWith('http')) {
-        try {
-          ctx = new AC(); gain = ctx.createGain(); gain.gain.value = 0;
-          ctx.createMediaElementSource(audio).connect(gain).connect(ctx.destination);
-        } catch (e) { ctx = null; gain = null; }
-      }
-      if (!gain) audio.volume = 0;
-    }
-
-    function fade(to, seconds) {
-      clearInterval(fadeTimer);
-      if (gain) {
-        const t = ctx.currentTime;
-        gain.gain.cancelScheduledValues(t);
-        gain.gain.setValueAtTime(gain.gain.value, t);
-        gain.gain.linearRampToValueAtTime(to, t + seconds);
-        return;
-      }
-      const from = audio.volume, start = performance.now();
-      fadeTimer = setInterval(() => {
-        const k = clamp((performance.now() - start) / (seconds * 1000), 0, 1);
-        audio.volume = clamp(from + (to - from) * k, 0, 1);
-        if (k >= 1) clearInterval(fadeTimer);
-      }, 40);
-    }
-
-    function show(playing) {
-      button.classList.toggle('playing', playing);
-      button.setAttribute('aria-pressed', String(playing));
-      button.setAttribute('aria-label', playing ? 'Pause music' : 'Play music');
-    }
-
-    function unavailable() {
-      wanted = false; show(false);
-      toast.textContent = 'Music is not available right now';
-      clearTimeout(unavailable.timer);
-      unavailable.timer = setTimeout(() => { toast.textContent = ''; }, 3500);
-    }
-
-    async function play() {
-      clearTimeout(pauseTimer);
-      if (!audio || audio.error) { if (ctx) ctx.close().catch(() => {}); ctx = gain = null; setup(); }
-      wanted = true; show(true);
-      try {
-        if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
-        await audio.play();
-        if (wanted) fade(volume, 2.5); else audio.pause();
-      } catch (e) {
-        if (e.name !== 'AbortError') unavailable();   // AbortError = paused again before it started
-      }
-    }
-
-    function stop() {
-      wanted = false; show(false);
-      if (!audio) return;
-      fade(0, 1.2);
-      pauseTimer = setTimeout(() => audio.pause(), 1250);
-    }
-
-    button.addEventListener('click', () => (wanted ? stop() : play()));
-
-    return {
-      suspend() { if (audio) audio.pause(); },
-      resume() { if (audio && wanted) audio.play().then(() => fade(volume, 1)).catch(() => { wanted = false; show(false); }); },
-    };
-  })();
 
   /* ---------------------------------------------------------------- the hidden letter */
   const letter = (() => {
     const env = $('envelope'), float = $('float'), mail = $('mail'), flyer = $('flyer');
     const paper = $('letter'), slot = $('slot'), veil = $('veil'), textBox = $('letter-body');
-    const inertWhenOpen = [$('app'), mail, $('music')];
+    const inertWhenOpen = [$('app'), mail];
     let state = 'closed', anims = [], token = 0, restPose = 'none';
 
     const fullTime = () => (reduced ? 450 : 2800);
@@ -700,7 +620,7 @@
     startStory();                        // removes the old classes straight away, then waits for the first frames
     void body.offsetWidth;
     body.classList.remove('snap');
-    $('music').focus({ preventScroll: true });
+    $('envelope').focus({ preventScroll: true });
   });
 
   /* ---------------------------------------------------------------- go */
